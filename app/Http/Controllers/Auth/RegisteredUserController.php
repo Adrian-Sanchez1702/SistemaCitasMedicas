@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\HistorialClinico;
 use App\Models\Rol;
+use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,6 +53,21 @@ class RegisteredUserController extends Controller
             'password' => $request->password,
             'estado' => true,
         ]);
+
+        $paciente = \App\Models\Paciente::create([
+            'id_usuario' => $user->id_usuario,
+        ]);
+
+        HistorialClinico::create([
+            'id_paciente' => $paciente->id_paciente,
+        ]);
+
+        \App\Services\AuditoriaService::registrar(
+            'Registrar usuario',
+            'usuarios',
+            $user->nombreCompleto().' se registró como paciente',
+            $user->id_usuario
+        );
 
         event(new Registered($user));
 

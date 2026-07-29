@@ -1,158 +1,48 @@
-@extends('adminlte::auth.auth-page', ['auth_type' => 'register'])
+@extends('layouts.auth')
 
-@section('auth_header', 'Registro de Paciente')
+@section('content')
+<div class="auth-card" style="max-width:480px;">
+    <div class="auth-logo"><x-logo style="width:56px;height:56px;color:#1a6fc4"/></div>
+    <p class="auth-system-name">Sistema de Citas Médicas</p>
+    <h1 class="auth-title">Registro</h1>
+    <p class="auth-subtitle">Registro de paciente</p>
 
-@section('auth_body')
+    @if ($errors->any())
+        <div class="alert-error">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
+    @endif
 
-    <form action="{{ route('register') }}" method="POST">
-
+    <form method="POST" action="{{ route('register') }}">
         @csrf
-
-        <div class="input-group mb-3">
-            <input type="text" name="nombre" class="form-control @error('nombre') is-invalid @enderror" placeholder="Nombre"
-                value="{{ old('nombre') }}" required>
-
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    <span class="fas fa-user"></span>
-                </div>
-            </div>
-
-            @error('nombre')
-                <span class="invalid-feedback d-block">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
+        <div class="form-group">
+            <label class="form-label">Nombre(s)</label>
+            <div class="form-input-wrap"><i class="fas fa-user"></i><input type="text" name="nombre" class="form-input" value="{{ old('nombre') }}" required></div>
         </div>
-
-        <div class="input-group mb-3">
-            <input type="text" name="apellido_paterno"
-                class="form-control @error('apellido_paterno') is-invalid @enderror" placeholder="Apellido paterno"
-                value="{{ old('apellido_paterno') }}" required>
-
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    <span class="fas fa-user"></span>
-                </div>
-            </div>
-
-            @error('apellido_paterno')
-                <span class="invalid-feedback d-block">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
+        <div class="form-group">
+            <label class="form-label">Apellido paterno</label>
+            <div class="form-input-wrap"><i class="fas fa-user"></i><input type="text" name="apellido_paterno" class="form-input" value="{{ old('apellido_paterno') }}" required></div>
         </div>
-
-        <div class="input-group mb-3">
-            <input type="text" name="apellido_materno"
-                class="form-control @error('apellido_materno') is-invalid @enderror" placeholder="Apellido materno"
-                value="{{ old('apellido_materno') }}">
-
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    <span class="fas fa-user"></span>
-                </div>
-            </div>
-
-            @error('apellido_materno')
-                <span class="invalid-feedback d-block">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
+        <div class="form-group">
+            <label class="form-label">Apellido materno</label>
+            <div class="form-input-wrap"><i class="fas fa-user"></i><input type="text" name="apellido_materno" class="form-input" value="{{ old('apellido_materno') }}"></div>
         </div>
-
-        <div class="input-group mb-3">
-            <input type="text" name="telefono" class="form-control @error('telefono') is-invalid @enderror"
-                placeholder="Teléfono" value="{{ old('telefono') }}">
-
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    <span class="fas fa-phone"></span>
-                </div>
-            </div>
-
-            @error('telefono')
-                <span class="invalid-feedback d-block">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
+        <div class="form-group">
+            <label class="form-label">Teléfono</label>
+            <div class="form-input-wrap"><i class="fas fa-phone"></i><input type="text" name="telefono" class="form-input" value="{{ old('telefono') }}"></div>
         </div>
-
-        <div class="input-group mb-3">
-            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
-                placeholder="Correo electrónico" value="{{ old('email') }}" required>
-
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    <span class="fas fa-envelope"></span>
-                </div>
-            </div>
-
-            @error('email')
-                <span class="invalid-feedback d-block">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
+        <div class="form-group">
+            <label class="form-label">Correo electrónico</label>
+            <div class="form-input-wrap"><i class="fas fa-envelope"></i><input type="email" name="email" class="form-input" value="{{ old('email') }}" required></div>
         </div>
-
-        <div class="input-group mb-3">
-            <input type="password" name="password" class="form-control @error('password') is-invalid @enderror"
-                placeholder="Contraseña" required>
-
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    <span class="fas fa-lock"></span>
-                </div>
-            </div>
-
-            @error('password')
-                <span class="invalid-feedback d-block">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
+        <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <div class="form-input-wrap"><i class="fas fa-lock"></i><input type="password" name="password" class="form-input" required></div>
         </div>
-
-        <div class="input-group mb-3">
-            <input type="password" name="password_confirmation" class="form-control" placeholder="Confirmar contraseña"
-                required>
-
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    <span class="fas fa-lock"></span>
-                </div>
-            </div>
+        <div class="form-group">
+            <label class="form-label">Confirmar contraseña</label>
+            <div class="form-input-wrap"><i class="fas fa-lock"></i><input type="password" name="password_confirmation" class="form-input" required></div>
         </div>
-
-        <button type="submit" class="btn btn-primary btn-block">
-            Registrarse
-        </button>
-
+        <button type="submit" class="btn-primary">Registrarse <i class="fas fa-arrow-right"></i></button>
     </form>
-
-@stop
-
-@section('auth_footer')
-
-    <p class="text-center mb-2" style="font-size: 14px;">
-
-        Al registrarte aceptas nuestro
-
-        <a href="{{ asset('documentos/Aviso_Privacidad.pdf') }}" target="_blank">
-
-            Aviso de Privacidad
-
-        </a>.
-
-    </p>
-
-    <p class="my-0 text-center">
-
-        <a href="{{ route('login') }}">
-
-            ¿Ya tienes una cuenta? Inicia sesión
-
-        </a>
-
-    </p>
-
-@stop
+    <p class="auth-footer">¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión</a></p>
+</div>
+@endsection

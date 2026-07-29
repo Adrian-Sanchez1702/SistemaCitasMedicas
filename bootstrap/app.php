@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'medico' => \App\Http\Middleware\MedicoMiddleware::class,
+            'paciente' => \App\Http\Middleware\PacienteMiddleware::class,
         ]);
 
     })

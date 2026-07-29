@@ -58,9 +58,51 @@ class User extends Authenticatable
         return $this->belongsTo(Rol::class, 'id_rol', 'id_rol');
     }
 
+    public function paciente()
+    {
+        return $this->hasOne(Paciente::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function medico()
+    {
+        return $this->hasOne(Medico::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function auditorias()
+    {
+        return $this->hasMany(AuditoriaActividad::class, 'id_usuario', 'id_usuario');
+    }
+
     public function getNameAttribute()
     {
         return $this->nombre;
     }
-    
+
+    public function nombreCompleto(): string
+    {
+        return trim("{$this->nombre} {$this->apellido_paterno} {$this->apellido_materno}");
+    }
+
+    public function iniciales(): string
+    {
+        $n = mb_substr($this->nombre, 0, 1);
+        $a = mb_substr($this->apellido_paterno, 0, 1);
+
+        return strtoupper($n.$a);
+    }
+
+    public function esAdministrador(): bool
+    {
+        return $this->rol?->nombre === 'Administrador';
+    }
+
+    public function esMedico(): bool
+    {
+        return $this->rol?->nombre === 'Medico';
+    }
+
+    public function esPaciente(): bool
+    {
+        return $this->rol?->nombre === 'Paciente';
+    }
 }

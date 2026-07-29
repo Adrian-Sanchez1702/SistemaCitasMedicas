@@ -1,234 +1,61 @@
-@extends('adminlte::page')
+@extends('layouts.medical')
 
-@section('title', 'Gestión de Roles')
-
-@section('content_header')
-    <h1>Gestión de Roles</h1>
-@stop
+@section('title', 'Gestión de roles')
+@section('sidebar')
+    <p class="sidebar-section">Panel</p>
+    <nav class="sidebar-nav">
+        <a href="{{ route('admin.dashboard') }}" class="sidebar-link"><i class="fas fa-th-large"></i> Inicio</a>
+        <a href="{{ route('admin.roles') }}" class="sidebar-link active"><i class="fas fa-user-cog"></i> Gestión de roles</a>
+    </nav>
+@endsection
 
 @section('content')
+<div class="page-header">
+    <h1 class="page-title" style="text-transform:none;">Gestión de roles del personal</h1>
+    <a href="{{ route('admin.personal.create') }}" class="btn-outline"><i class="fas fa-user-plus"></i> Registrar personal</a>
+</div>
 
-    <div class="card">
-
-        <div class="card-header">
-            <h3 class="card-title">
-                Personal registrado
-            </h3>
-        </div>
-
-        <div class="card-body">
-
-            @if (session('success'))
-                <div id="mensajeExito" class="alert alert-success alert-dismissible fade show">
-
-                    {{ session('success') }}
-
-
-
-                </div>
-            @endif
-
-            <div class="row mb-3">
-
-                <div class="col-md-4">
-
-                    <input type="text" id="buscador" class="form-control" placeholder="Buscar por nombre o correo...">
-
-                </div>
-
-            </div>
-
-            <table class="table table-bordered table-hover" id="tablaUsuarios">
-
-                <thead class="table-primary">
-
-                    <tr>
-
-                        <th>Nombre</th>
-
-                        <th>Correo</th>
-
-                        <th>Rol actual</th>
-
-                        <th>Nuevo rol</th>
-
-                        <th>Acciones</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    @foreach ($usuarios as $usuario)
-                        <tr>
-
-                            <td>
-                                {{ $usuario->nombre }}
-                                {{ $usuario->apellido_paterno }}
-                                {{ $usuario->apellido_materno }}
-                            </td>
-
-                            <td>
-                                {{ $usuario->email }}
-                            </td>
-
-                            <td>
-
-                                @if ($usuario->rol)
-                                    @switch($usuario->rol->nombre)
-                                        @case('Administrador')
-                                            <span class="badge bg-danger">
-                                                Administrador
-                                            </span>
-                                        @break
-
-                                        @case('Medico')
-                                            <span class="badge bg-primary">
-                                                Médico
-                                            </span>
-                                        @break
-
-                                        @default
-                                            <span class="badge bg-secondary">
-                                                {{ $usuario->rol->nombre }}
-                                            </span>
-                                    @endswitch
-                                @else
-                                    <span class="badge bg-secondary">
-                                        Sin asignar
-                                    </span>
-                                @endif
-
-                            </td>
-
-                            <td>
-
-                                <form action="{{ route('roles.update', $usuario->id_usuario) }}" method="POST"
-                                    id="formRol{{ $usuario->id_usuario }}">
-
-                                    @csrf
-
-                                    <select name="id_rol" class="form-control">
-
-                                        @if (!$usuario->rol)
-                                            @foreach ($roles as $rol)
-                                                <option value="{{ $rol->id_rol }}">
-                                                    {{ $rol->nombre }}
-                                                </option>
-                                            @endforeach
-                                        @else
-                                            @foreach ($roles as $rol)
-                                                @if ($rol->id_rol != $usuario->id_rol)
-                                                    <option value="{{ $rol->id_rol }}">
-                                                        {{ $rol->nombre }}
-                                                    </option>
-                                                @endif
-                                            @endforeach
-                                        @endif
-
-                                    </select>
-
-                                </form>
-
-                            </td>
-
-                            <td>
-
-                                <div style="display:flex; gap:10px;">
-
-                                    <button type="submit" form="formRol{{ $usuario->id_usuario }}"
-                                        class="btn btn-success">
-
-                                        
-                                        <i class="fas fa-edit"></i> Actualizar
-                                        
-
-                                    </button>
-
-                                    <form action="{{ route('personal.destroy', $usuario->id_usuario) }}" method="POST"
-                                        onsubmit="return confirm('¿Está seguro de eliminar este usuario?')">
-
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="btn btn-danger">
-
-                                            <i class="fas fa-trash"></i> Eliminar
-
-                                        </button>
-
-                                    </form>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-                    @endforeach
-
-                </tbody>
-
-            </table>
-
-        </div>
-
+<div class="card">
+    <div class="card-body" style="padding:0;">
+        <table class="data-table">
+            <thead>
+                <tr><th>Nombre</th><th>Correo</th><th>Rol actual</th><th>Asignar rol</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                @forelse($usuarios as $usuario)
+                <tr>
+                    <td>{{ $usuario->nombreCompleto() }}</td>
+                    <td>{{ $usuario->email }}</td>
+                    <td>
+                        @if($usuario->rol)
+                            <span class="badge badge-outline-blue">{{ $usuario->rol->nombre }}</span>
+                        @else
+                            <span class="badge badge-solid-gray">Sin rol</span>
+                        @endif
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ route('admin.roles.update', $usuario->id_usuario) }}" style="display:flex;gap:8px;align-items:center;">
+                            @csrf
+                            <select name="id_rol" style="border:1.5px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:13px;">
+                                @foreach($roles as $rol)
+                                    <option value="{{ $rol->id_rol }}" {{ $usuario->id_rol == $rol->id_rol ? 'selected' : '' }}>{{ $rol->nombre }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="btn-outline" style="padding:6px 14px;font-size:12px;">Guardar</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ route('admin.personal.destroy', $usuario->id_usuario) }}">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="action-btn" onclick="return confirm('¿Eliminar?')"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                @empty
+                <tr><td colspan="5" style="text-align:center;padding:24px;color:#94a3b8;">No hay personal pendiente</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
-
-
-
-    @section('js')
-
-        <script>
-            setTimeout(function() {
-
-                let mensaje = document.getElementById('mensajeExito');
-
-                if (mensaje) {
-
-                    mensaje.classList.remove('show');
-
-                    mensaje.classList.add('fade');
-
-                    setTimeout(function() {
-
-                        mensaje.remove();
-
-                    }, 300);
-
-                }
-
-            }, 3000);
-
-
-            // Buscador
-            const buscador = document.getElementById('buscador');
-
-            buscador.addEventListener('keyup', function() {
-
-                let texto = this.value.toLowerCase();
-
-                let filas = document.querySelectorAll('#tablaUsuarios tbody tr');
-
-                filas.forEach(function(fila) {
-
-                    let contenido = fila.textContent.toLowerCase();
-
-                    if (contenido.indexOf(texto) > -1) {
-
-                        fila.style.display = '';
-
-                    } else {
-
-                        fila.style.display = 'none';
-
-                    }
-
-                });
-
-            });
-        </script>
-
-    @stop
-
-@stop
+</div>
+@endsection

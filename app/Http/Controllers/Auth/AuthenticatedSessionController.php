@@ -28,6 +28,12 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        \App\Services\AuditoriaService::registrar(
+            'Sesión',
+            'usuarios',
+            Auth::user()->nombreCompleto().' inició sesión'
+        );
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
