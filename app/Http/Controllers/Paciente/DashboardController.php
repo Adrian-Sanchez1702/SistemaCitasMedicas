@@ -11,7 +11,18 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $paciente = Auth::user()->paciente;
+        $user = Auth::user();
+        $paciente = $user->paciente;
+
+        if (! $paciente) {
+            $paciente = \App\Models\Paciente::create([
+                'id_usuario' => $user->id_usuario,
+            ]);
+
+            \App\Models\HistorialClinico::firstOrCreate([
+                'id_paciente' => $paciente->id_paciente,
+            ]);
+        }
 
         $proximas = CitaMedica::with(['medico.usuario', 'medico.especialidad'])
             ->where('id_paciente', $paciente->id_paciente)

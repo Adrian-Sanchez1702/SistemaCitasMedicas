@@ -48,6 +48,24 @@ class CitaController extends Controller
         ]);
     }
 
+    private function obtenerPaciente(): \App\Models\Paciente
+    {
+        $user = Auth::user();
+        $paciente = $user->paciente;
+
+        if (! $paciente) {
+            $paciente = \App\Models\Paciente::create([
+                'id_usuario' => $user->id_usuario,
+            ]);
+
+            \App\Models\HistorialClinico::firstOrCreate([
+                'id_paciente' => $paciente->id_paciente,
+            ]);
+        }
+
+        return $paciente;
+    }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -63,7 +81,7 @@ class CitaController extends Controller
             Carbon::parse($request->hora_cita)->format('H:i')
         );
 
-        $paciente = Auth::user()->paciente;
+        $paciente = $this->obtenerPaciente();
 
         $cita = CitaMedica::create([
             'id_paciente' => $paciente->id_paciente,
@@ -87,7 +105,7 @@ class CitaController extends Controller
 
     public function index()
     {
-        $paciente = Auth::user()->paciente;
+        $paciente = $this->obtenerPaciente();
 
         $citas = CitaMedica::with(['medico.usuario', 'medico.especialidad'])
             ->where('id_paciente', $paciente->id_paciente)
@@ -99,7 +117,9 @@ class CitaController extends Controller
 
     public function destroy(CitaMedica $cita)
     {
-        if ($cita->id_paciente !== Auth::user()->paciente->id_paciente) {
+        $paciente = $this->obtenerPaciente();
+
+        if ($cita->id_paciente !== $paciente->id_paciente) {
             abort(403);
         }
 

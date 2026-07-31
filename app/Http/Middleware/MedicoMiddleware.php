@@ -11,8 +11,18 @@ class MedicoMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->esMedico()) {
-            return $next($request);
+        if (Auth::check()) {
+            if (! Auth::user()->estado) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')->with('error', 'Su cuenta se encuentra desactivada.');
+            }
+
+            if (Auth::user()->esMedico()) {
+                return $next($request);
+            }
         }
 
         return redirect()->route('dashboard')

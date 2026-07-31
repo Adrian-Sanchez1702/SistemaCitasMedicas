@@ -66,6 +66,10 @@ class PersonalController extends Controller
 
     public function actualizarRol(Request $request, $id)
     {
+        if ((int) $id === (int) \Illuminate\Support\Facades\Auth::id()) {
+            return back()->with('error', 'No puede modificar su propio rol de administrador.');
+        }
+
         $request->validate([
             'id_rol' => 'required|exists:roles,id_rol',
         ]);
@@ -81,6 +85,14 @@ class PersonalController extends Controller
                 'id_usuario' => $usuario->id_usuario,
                 'id_especialidad' => Especialidad::first()?->id_especialidad,
             ]);
+        } elseif ($rol->nombre === 'Paciente' && ! $usuario->paciente) {
+            $paciente = \App\Models\Paciente::create([
+                'id_usuario' => $usuario->id_usuario,
+            ]);
+
+            HistorialClinico::firstOrCreate([
+                'id_paciente' => $paciente->id_paciente,
+            ]);
         }
 
         AuditoriaService::registrar('Asignar rol', 'usuarios', $usuario->nombreCompleto().' → '.$rol->nombre);
@@ -92,6 +104,10 @@ class PersonalController extends Controller
 
     public function destroy($id)
     {
+        if ((int) $id === (int) \Illuminate\Support\Facades\Auth::id()) {
+            return back()->with('error', 'No puede eliminar su propia cuenta de administrador.');
+        }
+
         $usuario = User::findOrFail($id);
         $nombre = $usuario->nombreCompleto();
         $usuario->delete();

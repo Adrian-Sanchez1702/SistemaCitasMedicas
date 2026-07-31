@@ -12,7 +12,17 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $medico = Auth::user()->medico;
+        $user = Auth::user();
+        $medico = $user->medico;
+
+        if (! $medico) {
+            $esp = \App\Models\Especialidad::first();
+            $medico = \App\Models\Medico::create([
+                'id_usuario' => $user->id_usuario,
+                'id_especialidad' => $esp?->id_especialidad,
+            ]);
+        }
+
         $hoy = Carbon::today();
 
         $citasHoy = CitaMedica::with('paciente.usuario')

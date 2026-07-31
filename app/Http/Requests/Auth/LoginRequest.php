@@ -42,8 +42,19 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credentials = $this->only('email', 'password');
+        $credentialsWithState = array_merge($credentials, ['estado' => true]);
+
+        if (! Auth::attempt($credentialsWithState, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+
+            // Verificar si las credenciales coinciden pero la cuenta está inactiva
+            $user = \App\Models\User::where('email', $this->email)->first();
+            if ($user && \Illuminate\Support\Facades\Hash::check($this->password, $user->password) && ! $user->estado) {
+                throw ValidationException::withMessages([
+                    'email' => 'Su cuenta se encuentra desactivada. Contacte al administrador.',
+                ]);
+            }
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
